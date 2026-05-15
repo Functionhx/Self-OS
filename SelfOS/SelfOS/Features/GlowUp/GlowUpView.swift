@@ -116,7 +116,7 @@ struct GlowUpView: View {
 }
 
 private struct HabitRowView: View {
-    let habit: Habit
+    @Bindable var habit: Habit
     let isDone: Bool
     let theme: ModuleTheme
     let onToggle: () -> Void

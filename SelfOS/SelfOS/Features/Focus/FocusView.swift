@@ -106,7 +106,7 @@ struct FocusView: View {
 }
 
 private struct MITRowView: View {
-    let task: MITTask
+    @Bindable var task: MITTask
     let theme: ModuleTheme
     let onToggle: () -> Void
     let onDelete: () -> Void
