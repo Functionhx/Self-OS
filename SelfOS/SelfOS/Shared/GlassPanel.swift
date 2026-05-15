@@ -4,32 +4,33 @@ struct GlassPanel<Content: View>: View {
     private let content: Content
     private let padding: CGFloat
     private let cornerRadius: CGFloat
+    private let floating: Bool
 
     init(
         padding: CGFloat = DT.Spacing.lg,
         cornerRadius: CGFloat = DT.Radius.lg,
+        floating: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
         self.padding = padding
         self.cornerRadius = cornerRadius
+        self.floating = floating
         self.content = content()
     }
 
     var body: some View {
-        content
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        let panel = content
             .padding(padding)
-            .background(
-                .ultraThinMaterial,
-                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            )
+            .background(.ultraThinMaterial, in: shape)
             .overlay(
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                shape.stroke(Color.white.opacity(0.10), lineWidth: 0.5)
             )
-            .shadow(
-                color: DT.Shadow.panelColor,
-                radius: DT.Shadow.panelRadius,
-                y: DT.Shadow.panelY
-            )
+
+        if floating {
+            panel.floatingShadow()
+        } else {
+            panel
+        }
     }
 }

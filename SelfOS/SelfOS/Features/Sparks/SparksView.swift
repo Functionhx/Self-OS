@@ -4,9 +4,15 @@ struct SparksView: View {
     @Environment(AppEnvironment.self) private var env
     @State private var viewModel: SparksViewModel?
 
+    private let theme: ModuleTheme = .sparks
+
     var body: some View {
         VStack(spacing: DT.Spacing.md) {
-            header
+            ModuleHeader(
+                theme: theme,
+                title: "Sparks",
+                subtitle: "捕捉一闪而过的灵感"
+            )
             inputArea
             recentList
         }
@@ -14,19 +20,6 @@ struct SparksView: View {
             if viewModel == nil {
                 viewModel = SparksViewModel(repository: env.sparkRepository)
             }
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Sparks")
-                    .font(DT.Typography.headline)
-                Text("捕捉一闪而过的灵感")
-                    .font(DT.Typography.caption)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer()
         }
     }
 
@@ -39,7 +32,7 @@ struct SparksView: View {
                     TextEditor(text: $bindable.draft)
                         .font(DT.Typography.body)
                         .scrollContentBackground(.hidden)
-                        .frame(minHeight: 72, maxHeight: 120)
+                        .frame(minHeight: 80, maxHeight: 140)
                         .overlay(alignment: .topLeading) {
                             if vm.draft.isEmpty {
                                 Text("写下一个想法…")
@@ -55,18 +48,18 @@ struct SparksView: View {
                             .font(DT.Typography.caption)
                             .foregroundStyle(.tertiary)
                         Spacer()
+                        let isEmpty = vm.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                         Button {
                             vm.saveDraft()
                         } label: {
-                            Label("保存", systemImage: "arrow.up.circle.fill")
-                                .labelStyle(.iconOnly)
-                                .font(.system(size: 22))
+                            Image(systemName: "arrow.up.circle.fill")
+                                .font(.system(size: 26))
+                                .foregroundStyle(isEmpty
+                                                 ? AnyShapeStyle(Color.secondary.opacity(0.4))
+                                                 : AnyShapeStyle(theme.gradient))
                         }
                         .buttonStyle(.plain)
-                        .foregroundStyle(vm.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                                         ? Color.secondary.opacity(0.5)
-                                         : Color.accentColor)
-                        .disabled(vm.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                        .disabled(isEmpty)
                         .keyboardShortcut(.return, modifiers: .command)
                     }
                 }
@@ -81,21 +74,22 @@ struct SparksView: View {
                 GlassPanel {
                     VStack(spacing: DT.Spacing.sm) {
                         Image(systemName: "lightbulb")
-                            .font(.system(size: 28, weight: .light))
-                            .foregroundStyle(.tertiary)
+                            .font(.system(size: 32, weight: .light))
+                            .foregroundStyle(theme.gradient)
+                            .opacity(0.7)
                         Text("还没有灵感记录")
                             .font(DT.Typography.caption)
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, DT.Spacing.md)
+                    .padding(.vertical, DT.Spacing.lg)
                 }
                 .frame(maxHeight: .infinity)
             } else {
                 ScrollView {
                     LazyVStack(spacing: DT.Spacing.sm) {
                         ForEach(vm.sparks) { spark in
-                            SparkRowView(spark: spark, onDelete: { vm.delete(spark) })
+                            SparkRowView(spark: spark, theme: theme, onDelete: { vm.delete(spark) })
                         }
                     }
                 }
@@ -107,16 +101,20 @@ struct SparksView: View {
 
 private struct SparkRowView: View {
     let spark: Spark
+    let theme: ModuleTheme
     let onDelete: () -> Void
     @State private var hovering = false
 
     var body: some View {
         GlassPanel(padding: DT.Spacing.md) {
             HStack(alignment: .top, spacing: DT.Spacing.md) {
-                VStack(alignment: .leading, spacing: 4) {
+                Capsule()
+                    .fill(theme.gradient)
+                    .frame(width: 3)
+                VStack(alignment: .leading, spacing: 6) {
                     Text(spark.content)
                         .font(DT.Typography.body)
-                        .lineLimit(3)
+                        .lineLimit(4)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(RelativeTimeFormatter.string(from: spark.createdAt))
                         .font(DT.Typography.caption)
@@ -133,6 +131,5 @@ private struct SparkRowView: View {
             }
         }
         .onHover { hovering = $0 }
-        .animation(.easeInOut(duration: 0.15), value: hovering)
     }
 }

@@ -14,6 +14,14 @@ enum AppTab: String, CaseIterable, Identifiable {
         case .sparks: return "lightbulb.fill"
         }
     }
+
+    var theme: ModuleTheme {
+        switch self {
+        case .focus: return .focus
+        case .glowUp: return .glowUp
+        case .sparks: return .sparks
+        }
+    }
 }
 
 struct SegmentedHeader: View {
@@ -33,8 +41,9 @@ struct SegmentedHeader: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: DT.Radius.md, style: .continuous)
-                .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
+                .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
         )
+        .floatingShadow()
     }
 
     @ViewBuilder
@@ -48,21 +57,21 @@ struct SegmentedHeader: View {
             HStack(spacing: DT.Spacing.sm) {
                 Image(systemName: tab.iconSystemName)
                     .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(isSelected ? AnyShapeStyle(tab.theme.gradient) : AnyShapeStyle(Color.secondary))
                 Text(tab.rawValue)
                     .font(DT.Typography.caption)
+                    .foregroundStyle(isSelected ? Color.primary : Color.secondary)
             }
-            .foregroundStyle(isSelected ? Color.primary : Color.secondary)
-            .padding(.vertical, DT.Spacing.sm)
+            .padding(.vertical, DT.Spacing.sm + 2)
             .frame(maxWidth: .infinity)
             .background {
                 if isSelected {
                     RoundedRectangle(cornerRadius: DT.Radius.sm, style: .continuous)
-                        .fill(.ultraThinMaterial)
+                        .fill(tab.theme.softFill)
                         .overlay(
                             RoundedRectangle(cornerRadius: DT.Radius.sm, style: .continuous)
-                                .stroke(Color.white.opacity(0.12), lineWidth: 0.5)
+                                .stroke(tab.theme.primary.opacity(0.25), lineWidth: 0.5)
                         )
-                        .shadow(color: .black.opacity(0.06), radius: 4, y: 1)
                         .matchedGeometryEffect(id: "selection", in: namespace)
                 }
             }

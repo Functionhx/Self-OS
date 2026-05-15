@@ -5,6 +5,8 @@ struct FocusView: View {
     @State private var viewModel: FocusViewModel?
     @FocusState private var inputFocused: Bool
 
+    private let theme: ModuleTheme = .focus
+
     var body: some View {
         VStack(spacing: DT.Spacing.md) {
             header
@@ -21,22 +23,17 @@ struct FocusView: View {
     @ViewBuilder
     private var header: some View {
         if let vm = viewModel {
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("今日聚焦")
-                        .font(DT.Typography.headline)
-                    Text(progressText(vm: vm))
-                        .font(DT.Typography.caption)
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-            }
+            ModuleHeader(
+                theme: theme,
+                title: "今日聚焦",
+                subtitle: progressText(vm: vm)
+            )
         }
     }
 
     private func progressText(vm: FocusViewModel) -> String {
         if vm.totalCount == 0 {
-            return "还没有任务，先添加一条"
+            return "今天最重要的事是什么？"
         }
         return "\(vm.totalCount) 项 · 已完成 \(vm.completedCount)"
     }
@@ -53,6 +50,7 @@ struct FocusView: View {
                             ForEach(vm.tasks) { task in
                                 MITRowView(
                                     task: task,
+                                    theme: theme,
                                     onToggle: { vm.toggle(task) },
                                     onDelete: { vm.delete(task) }
                                 )
@@ -69,9 +67,10 @@ struct FocusView: View {
     private var emptyState: some View {
         VStack(spacing: DT.Spacing.sm) {
             Image(systemName: "target")
-                .font(.system(size: 32, weight: .light))
-                .foregroundStyle(.tertiary)
-            Text("今天最重要的事是什么？")
+                .font(.system(size: 36, weight: .light))
+                .foregroundStyle(theme.gradient)
+                .opacity(0.7)
+            Text("写下第一件最重要的事")
                 .font(DT.Typography.caption)
                 .foregroundStyle(.secondary)
         }
@@ -85,7 +84,7 @@ struct FocusView: View {
             @Bindable var bindable = vm
             HStack(spacing: DT.Spacing.sm) {
                 Image(systemName: "plus.circle.fill")
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(theme.gradient)
                 TextField("添加今日任务，按 ⏎ 保存…", text: $bindable.draftTitle)
                     .textFieldStyle(.plain)
                     .focused($inputFocused)
@@ -99,14 +98,16 @@ struct FocusView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: DT.Radius.md, style: .continuous)
-                    .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
+                    .stroke(theme.primary.opacity(inputFocused ? 0.4 : 0.1), lineWidth: 0.5)
             )
+            .floatingShadow()
         }
     }
 }
 
 private struct MITRowView: View {
     let task: MITTask
+    let theme: ModuleTheme
     let onToggle: () -> Void
     let onDelete: () -> Void
     @State private var hovering = false
@@ -116,13 +117,16 @@ private struct MITRowView: View {
             Button(action: onToggle) {
                 ZStack {
                     Circle()
-                        .stroke(task.isDone ? Color.accentColor : Color.secondary.opacity(0.5),
+                        .stroke(task.isDone ? theme.primary : Color.secondary.opacity(0.5),
                                 lineWidth: 1.5)
-                        .frame(width: 18, height: 18)
+                        .frame(width: 20, height: 20)
                     if task.isDone {
+                        Circle()
+                            .fill(theme.gradient)
+                            .frame(width: 20, height: 20)
                         Image(systemName: "checkmark")
-                            .font(.system(size: 10, weight: .bold))
-                            .foregroundStyle(Color.accentColor)
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white)
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
@@ -148,9 +152,12 @@ private struct MITRowView: View {
             }
         }
         .padding(.horizontal, DT.Spacing.sm)
-        .padding(.vertical, DT.Spacing.sm)
+        .padding(.vertical, DT.Spacing.sm + 2)
+        .background(
+            RoundedRectangle(cornerRadius: DT.Radius.sm, style: .continuous)
+                .fill(hovering ? Color.primary.opacity(0.04) : Color.clear)
+        )
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .animation(.easeInOut(duration: 0.15), value: hovering)
     }
 }

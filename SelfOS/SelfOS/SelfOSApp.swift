@@ -14,8 +14,8 @@ struct SelfOSApp: App {
         WindowGroup("Self-OS", id: "main") {
             ContentView()
                 .environment(environment)
-                .frame(minWidth: 420, idealWidth: 480, maxWidth: 600,
-                       minHeight: 560, idealHeight: 640, maxHeight: 800)
+                .frame(minWidth: 480, idealWidth: 720, maxWidth: 1100,
+                       minHeight: 600, idealHeight: 820, maxHeight: 1000)
         }
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
