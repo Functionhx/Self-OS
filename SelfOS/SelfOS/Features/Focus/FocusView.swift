@@ -130,6 +130,8 @@ private struct MITRowView: View {
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
+                .frame(width: 28, height: 28)
+                .contentShape(Rectangle())
                 .animation(.spring(response: 0.3, dampingFraction: 0.6), value: task.isDone)
             }
             .buttonStyle(.plain)

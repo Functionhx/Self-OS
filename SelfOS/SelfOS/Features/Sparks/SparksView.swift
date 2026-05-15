@@ -30,18 +30,17 @@ struct SparksView: View {
             GlassPanel(padding: DT.Spacing.sm) {
                 VStack(alignment: .trailing, spacing: DT.Spacing.xs) {
                     ZStack(alignment: .topLeading) {
-                        if vm.draft.isEmpty {
-                            Text("写下一个想法…")
-                                .font(DT.Typography.body)
-                                .foregroundStyle(.tertiary)
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 8)
-                                .allowsHitTesting(false)
-                        }
                         TextEditor(text: $bindable.draft)
                             .font(DT.Typography.body)
                             .scrollContentBackground(.hidden)
                             .frame(minHeight: 80, maxHeight: 140)
+                        if vm.draft.isEmpty {
+                            Text("写下一个想法…")
+                                .font(DT.Typography.body)
+                                .foregroundStyle(.tertiary)
+                                .padding(.leading, 5)
+                                .allowsHitTesting(false)
+                        }
                     }
                     HStack {
                         Text("⌘⏎ 保存")
