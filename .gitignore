@@ -8,3 +8,4 @@ build/
 # 工作目录中的其他独立项目（非 Self-OS）
 AppFlowy/
 siyuan/
+logseq/
